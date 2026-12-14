@@ -2,9 +2,10 @@
 name: Build Undoo Client
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -17,33 +18,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract source ZIP
-        shell: bash
+      - name: Show repository files
         run: |
-          set -euo pipefail
-
-          archive="$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)"
-          if [ -z "$archive" ]; then
-            echo "::error::ZIP archive not found"
-            exit 1
-          fi
-
-          mkdir -p /tmp/undoo-source
-          unzip -q "$archive" -d /tmp/undoo-source
-
-          source_dir="$(find /tmp/undoo-source -type d -name src -print -quit)"
-          if [ -z "$source_dir" ]; then
-            echo "::error::src folder not found"
-            exit 1
-          fi
-
-          if ! find "$source_dir" -type f -name '*.java' -print -quit | grep -q .; then
-            echo "::error::Java files not found"
-            exit 1
-          fi
-
-          rm -rf ./src
-          cp -a "$source_dir" ./src
+          echo "Repository contents:"
+          ls -la
+          echo "ZIP files:"
+          find . -maxdepth 2 -type f -iname "*.zip"
 
       - name: Setup Java 8
         uses: actions/setup-java@v4
@@ -51,13 +31,10 @@ jobs:
           distribution: temurin
           java-version: '8'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '7.6.4'
-
-      - name: Build
-        run: gradle clean build --no-daemon
+      - name: Build Forge mod
+        run: |
+          chmod +x gradlew
+          ./gradlew clean build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
