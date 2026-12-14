@@ -35,46 +35,46 @@ jobs:
         run: |
           set -euo pipefail
 
-          archive="./Архив.zip"
-
-          if [ ! -f "$archive" ]; then
-            echo "::error::Архив.zip not found in repository root"
-            exit 1
-          fi
-
           mkdir -p /tmp/undoo-source
-          unzip -q "$archive" -d /tmp/undoo-source
+          unzip -q "./Архив.zip" -d /tmp/undoo-source
 
           java_dir="$(find /tmp/undoo-source -type d -path '*/src/main/java' -print -quit)"
 
           if [ -z "$java_dir" ]; then
-            echo "::error::src/main/java not found in ZIP"
+            echo "::error::src/main/java not found"
             exit 1
           fi
 
           source_dir="${java_dir%/main/java}"
 
-          if ! find "$java_dir" -type f -name '*.java' -print -quit | grep -q .; then
-            echo "::error::No Java files found"
-            exit 1
-          fi
-
           rm -rf src
           mkdir -p src
           cp -a "$source_dir"/. src/
 
-          echo "Java source files:"
+          echo "Java files:"
           find src/main/java -type f -name '*.java'
 
+          echo "Resource files:"
+          find src/main/resources -type f -print || true
+
+          echo "mcmod.info:"
+          if [ -f src/main/resources/mcmod.info ]; then
+            cat -n src/main/resources/mcmod.info
+          else
+            echo "::warning::mcmod.info not found"
+          fi
+
       - name: Build Forge 1.12.2 mod
-        run: gradle clean build --no-daemon
+        run: gradle clean build --no-daemon --stacktrace
 
       - name: Check JAR
+        if: success()
         run: |
           find build/libs -maxdepth 1 -type f -name '*.jar' -print
           test -n "$(find build/libs -maxdepth 1 -type f -name '*.jar' -print -quit)"
 
       - name: Upload JAR
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: UndooClient-1.12.2
