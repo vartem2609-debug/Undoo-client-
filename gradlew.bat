@@ -1,4 +1,3 @@
-
 @echo off
 setlocal
 chcp 65001 >nul
@@ -36,4 +35,3 @@ if not exist "build.gradle" (
 
 call "%GRADLE_EXE%" %*
 exit /b %ERRORLEVEL%
-  
