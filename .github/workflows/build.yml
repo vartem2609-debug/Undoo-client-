@@ -2,10 +2,10 @@
 name: Build Undoo Client
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,23 +18,61 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Show repository files
-        run: |
-          echo "Repository contents:"
-          ls -la
-          echo "ZIP files:"
-          find . -maxdepth 2 -type f -iname "*.zip"
-
       - name: Setup Java 8
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '8'
 
-      - name: Build Forge mod
+      - name: Install Gradle 4.10.3
         run: |
-          chmod +x gradlew
-          ./gradlew clean build --no-daemon
+          wget -q https://services.gradle.org/distributions/gradle-4.10.3-bin.zip
+          unzip -q gradle-4.10.3-bin.zip -d "$HOME"
+          echo "$HOME/gradle-4.10.3/bin" >> "$GITHUB_PATH"
+
+      - name: Extract source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          archive="./Архив.zip"
+
+          if [ ! -f "$archive" ]; then
+            echo "::error::Архив.zip not found in repository root"
+            exit 1
+          fi
+
+          mkdir -p /tmp/undoo-source
+          unzip -q "$archive" -d /tmp/undoo-source
+
+          java_dir="$(find /tmp/undoo-source -type d -path '*/src/main/java' -print -quit)"
+
+          if [ -z "$java_dir" ]; then
+            echo "::error::src/main/java not found in ZIP"
+            exit 1
+          fi
+
+          source_dir="${java_dir%/main/java}"
+
+          if ! find "$java_dir" -type f -name '*.java' -print -quit | grep -q .; then
+            echo "::error::No Java files found"
+            exit 1
+          fi
+
+          rm -rf src
+          mkdir -p src
+          cp -a "$source_dir"/. src/
+
+          echo "Java source files:"
+          find src/main/java -type f -name '*.java'
+
+      - name: Build Forge 1.12.2 mod
+        run: gradle clean build --no-daemon
+
+      - name: Check JAR
+        run: |
+          find build/libs -maxdepth 1 -type f -name '*.jar' -print
+          test -n "$(find build/libs -maxdepth 1 -type f -name '*.jar' -print -quit)"
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
