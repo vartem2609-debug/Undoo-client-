@@ -1,0 +1,51 @@
+
+name: Extract ZIP Archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ github.token }}
+
+      - name: Extract archive
+        run: |
+          set -e
+
+          mkdir -p /tmp/undoo
+          unzip -o "Архив.zip" -d /tmp/undoo
+
+          SOURCE=$(find /tmp/undoo -type d -path '*/src/main/java' | head -n 1)
+
+          if [ -z "$SOURCE" ]; then
+            echo "Java source folder not found!"
+            exit 1
+          fi
+
+          ROOT="${SOURCE%/main/java}"
+
+          mkdir -p src/main
+
+          cp -a "$ROOT/." src/main/
+
+          echo "Extracted files:"
+          find src -type f
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add src/
+          git commit -m "Extract source files from archive" || echo "Nothing to commit"
+          git push
+          
