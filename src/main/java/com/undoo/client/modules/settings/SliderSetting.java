@@ -32,11 +32,15 @@ public class SliderSetting extends Setting<Double> {
         return step;
     }
 
-    public double getValue() {
+    @Override
+    public Double getValue() {
         return super.getValue();
     }
 
-    public void setValue(double value) {
+    @Override
+    public void setValue(Double value) {
+        if (value == null) return;
+
         double clamped = clamp(value, min, max);
         double stepped = min +
             Math.round((clamped - min) / step) * step;
