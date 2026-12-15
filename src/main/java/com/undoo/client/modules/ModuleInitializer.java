@@ -1,0 +1,25 @@
+package com.undoo.client.modules;
+
+import com.undoo.client.modules.impl.movement.FlyModule;
+import com.undoo.client.modules.impl.movement.NoFallModule;
+import com.undoo.client.modules.impl.movement.SpeedModule;
+import com.undoo.client.modules.impl.movement.SprintModule;
+
+public final class ModuleInitializer {
+
+    private static boolean initialized = false;
+
+    private ModuleInitializer() {
+    }
+
+    public static void registerModules() {
+        if (initialized) return;
+
+        ModuleManager.register(new FlyModule());
+        ModuleManager.register(new SpeedModule());
+        ModuleManager.register(new SprintModule());
+        ModuleManager.register(new NoFallModule());
+
+        initialized = true;
+    }
+}
