@@ -1,4 +1,3 @@
-
 name: Extract ZIP Archive
 
 on:
@@ -31,11 +30,10 @@ jobs:
             exit 1
           fi
 
-          ROOT="${SOURCE%/main/java}"
+          SRC_ROOT="${SOURCE%/main/java}"
 
-          mkdir -p src/main
-
-          cp -a "$ROOT/." src/main/
+          mkdir -p src
+          cp -a "$SRC_ROOT"/. src/
 
           echo "Extracted files:"
           find src -type f
@@ -46,6 +44,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add src/
-          git commit -m "Extract source files from archive" || echo "Nothing to commit"
+          git commit -m "Extract source files from archive" || exit 0
           git push
           
