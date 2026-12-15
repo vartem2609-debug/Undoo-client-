@@ -21,7 +21,7 @@ jobs:
           set -e
 
           mkdir -p /tmp/undoo
-          unzip -o "Архив.zip" -d /tmp/undoo
+          unzip -o "UndooClient-1.12.2-source-1.zip" -d /tmp/undoo
 
           SOURCE=$(find /tmp/undoo -type d -path '*/src/main/java' | head -n 1)
 
