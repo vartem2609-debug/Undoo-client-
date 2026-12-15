@@ -1,5 +1,6 @@
-
 package com.undoo.client;
+
+import com.undoo.client.modules.ModuleInitializer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
@@ -27,6 +28,8 @@ public class UndooMod {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         UndooConfig.load();
+
+        ModuleInitializer.registerModules();
 
         MinecraftForge.EVENT_BUS.register(new UndooEvents());
 
