@@ -10,6 +10,6 @@ public class UndooPotionRegistry {
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
-        event.getRegistry().register(new PotionStasis());
+        event.getRegistry().register(UndooItems.UNDOO_POTION);
     }
 }
