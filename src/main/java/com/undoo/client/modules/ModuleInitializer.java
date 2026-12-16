@@ -4,7 +4,6 @@ import com.undoo.client.modules.impl.movement.FlyModule;
 import com.undoo.client.modules.impl.movement.NoFallModule;
 import com.undoo.client.modules.impl.movement.SpeedModule;
 import com.undoo.client.modules.impl.movement.SprintModule;
-import com.undoo.client.modules.impl.combat.KillAuraModule;
 
 public final class ModuleInitializer {
 
@@ -20,7 +19,6 @@ public final class ModuleInitializer {
         ModuleManager.register(new SpeedModule());
         ModuleManager.register(new SprintModule());
         ModuleManager.register(new NoFallModule());
-        ModuleManager.register(new KillAuraModule());
 
         initialized = true;
     }
